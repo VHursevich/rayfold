@@ -5,3 +5,6 @@
 
 ## 2024-07-17
 - Note antialiasing trade-offs
+
+## 2024-12-10
+- Log render time benchmarks on reference hardware
