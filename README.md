@@ -1,8 +1,8 @@
 # Rayfold
 
-Six spheres, a checkerboard and a square light. A small CPU renderer you can read from the camera loop down to the quadratic equation.
+A C++17 ray tracer. The silver sphere near the right edge reflects both the tiled floor and the other spheres. Zoom in on the reflection to see where the recursion limit starts to matter.
 
-![A chrome sphere reflecting teal and coral spheres on a tiled floor at dusk](scene.png)
+![Reference render at 960 by 480 pixels](scene.png)
 
 ## Render the scene
 
