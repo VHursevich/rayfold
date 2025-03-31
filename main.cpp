@@ -1,39 +1,70 @@
-#include "scene.hpp"
+#include "render.hpp"
 #include <charconv>
 #include <iostream>
 #include <string_view>
 
+int integer(std::string_view s, int lo, int hi) {
+  int n = 0;
+  auto end = s.data() + s.size();
+  auto result = std::from_chars(s.data(), end, n);
+  if (result.ec != std::errc{} || result.ptr != end || n < lo || n > hi)
+    throw std::invalid_argument("expected an integer between " +
+                                std::to_string(lo) + " and " +
+                                std::to_string(hi));
+  return n;
+}
 int main(int argc, char **argv) {
-  int width = 960;
-  if (argc > 1) {
-    std::string_view s(argv[1]);
-    auto end = s.data() + s.size();
-    auto result = std::from_chars(s.data(), end, width);
-    if (argc > 2 || result.ec != std::errc{} || result.ptr != end ||
-        width < 32 || width > 3840) {
-      std::cerr << "usage: rayfold [width from 32 to 3840]\n";
-      return 2;
-    }
-  }
-  int height = width / 2;
-  std::cout << "P6\n" << width << " " << height << "\n255\n";
-  Vec eye{0, 2.4, 8}, forward = Vec{0, -.17, -1}.unit(),
-                      up{0, -forward.z, forward.y};
-  for (int y = 0; y < height; y++)
-    for (int x = 0; x < width; x++) {
-      Vec pixel{};
-      for (double dy : {.25, .75})
-        for (double dx : {.25, .75}) {
-          double u = (x + dx - width * .5) / width;
-          double v = (height * .5 - y - dy) / width;
-          auto dir = (forward + Vec{u, 0, 0} + up * v).unit();
-          pixel = pixel + trace({eye, dir}, 3) * .25;
-        }
-      for (double c : {pixel.x, pixel.y, pixel.z}) {
-        auto byte = static_cast<unsigned char>(
-            255 * std::sqrt(std::clamp(c, 0., 1.)) + .5);
-        std::cout.write(reinterpret_cast<const char *>(&byte), 1);
+  try {
+    Settings s;
+    std::string file;
+    for (int i = 1; i < argc; ++i) {
+      std::string arg = argv[i];
+      if (arg == "--help") {
+        std::cout
+            << "rayfold [width] [--scene file] [--samples N] [--depth N] "
+               "[--jobs N]\n"
+               "        [--pass beauty|normal|distance|albedo] > frame.ppm\n";
+        return 0;
       }
+      if (i == 1 && arg.rfind("--", 0) != 0) {
+        s.width = integer(arg, 32, 3840);
+        continue;
+      }
+      if (++i == argc)
+        throw std::invalid_argument("missing value for " + arg);
+      std::string val = argv[i];
+      if (arg == "--samples")
+        s.samples = integer(val, 1, 1024);
+      else if (arg == "--depth")
+        s.depth = integer(val, 0, 10);
+      else if (arg == "--jobs")
+        s.jobs = integer(val, 1, 32);
+      else if (arg == "--scene") {
+        if (val.empty())
+          throw std::invalid_argument("empty path");
+        file = val;
+      } else if (arg == "--pass") {
+        if (val == "normal")
+          s.pass = Settings::normal;
+        else if (val == "distance")
+          s.pass = Settings::distance;
+        else if (val == "albedo")
+          s.pass = Settings::albedo;
+        else if (val == "beauty")
+          s.pass = Settings::beauty;
+        else
+          throw std::invalid_argument("unknown pass " + val);
+      } else
+        throw std::invalid_argument("unknown option " + arg);
     }
-  return std::cout ? 0 : 1;
+    World world(file.empty() ? classic() : read_scene(file));
+    auto pixels = render(world, s);
+    std::cout << "P6\n" << s.width << ' ' << s.width / 2 << "\n255\n";
+    std::cout.write(reinterpret_cast<const char *>(pixels.data()),
+                    pixels.size());
+    return std::cout ? 0 : 1;
+  } catch (const std::exception &e) {
+    std::cerr << "rayfold: " << e.what() << '\n';
+    return 2;
+  }
 }

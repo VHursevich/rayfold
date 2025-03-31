@@ -1,0 +1,11 @@
+camera 0 2.2 7.5 0 1.1 0 52 0
+sky 0.09 0.12 0.18 0.74 0.77 0.8 0.20
+paint chalk 0.93 0.88 0.78 0.07
+paint charcoal 0.04 0.045 0.05 0.6
+paint copper 0.93 0.25 0.07 0.3
+lamp -4 5 2 0.95 0.87 0.76 2.75
+lamp 3 6 -4 0.4 0.5 0.6 2
+floor chalk chalk 1
+sphere charcoal -1 1 0 1
+sphere chalk 1 1 0 1
+sphere copper 0 2.118034 0 0.5

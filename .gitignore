@@ -1,3 +1,7 @@
 /rayfold
 /tests
 *.ppm
+
+/scenes/knot.obj
+/bronze.png
+__pycache__/
