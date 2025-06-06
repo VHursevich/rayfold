@@ -1,26 +1,31 @@
 # Rayfold
 
-A C++17 ray tracer. The silver sphere near the right edge reflects both the tiled floor and the other spheres. Zoom in on the reflection to see where the recursion limit starts to matter.
+![Faceted bronze trefoil casting overlapping shadows on stone](docs/trefoil.png)
 
-![Reference render at 960 by 480 pixels](scene.png)
+This knot is one closed tube. [A Python generator](tools/knot.py) sweeps a ring of 40 vertices around a parametric curve. Rayfold splits the resulting 8,000 quads into triangles and renders them on the CPU. The warm and cool shadows come from two square lights in [bronze.rf](scenes/bronze.rf).
 
-## Render the scene
+## Make a print
+
+With a C++17 compiler, Make and Python 3 installed, run `make demo`. The output is `bronze.png` at 960 × 480 with 48 samples per pixel. The PNG encoder uses the Python standard library. The renderer itself only needs C++.
+
+For a faster first frame, use the three spheres in [stack.rf](scenes/stack.rf).
 
 ```sh
 make
-./rayfold 960 > scene.ppm
-make test
+./rayfold 640 --scene scenes/stack.rf --samples 8 --jobs 2 > stack.ppm
+python3 tools/to_png.py stack.ppm stack.png
 ```
 
-Build with Make and C++17. The optional width is 32–3840 pixels. The binary PPM output opens in many image viewers. To reproduce the PNG above with ImageMagick, run `magick scene.ppm scene.png`.
+Omit `--scene` to render the built-in checkerboard. [Write a scene](docs/scene-format.md) or experiment with the knot after running `make demo`.
 
-## Follow a pixel
+* Count the facets. Run `./rayfold 640 --scene scenes/bronze.rf --pass normal > normals.ppm`. Rebuild the mesh with `python3 tools/knot.py --sides 8 > scenes/knot.obj` and compare.
+* Turn the last value of the first lamp from 4.1 to 0. Only its shadow should sharpen.
+* Set the last camera field to 0.6. The front and rear loops fall out of focus at different distances. Increase `--samples` to reduce noise.
 
-1. **Camera** · Four subpixel rays sample each pixel. The camera basis tilts down toward the floor.
-2. **Intersection** · The closest positive sphere root competes with a plane hit. A small normal offset keeps reflected rays clear of their starting surface.
-3. **Light** · A 5 × 5 grid of shadow rays samples a square emitter. Occlusion softens the penumbra. A glossy highlight follows the reflected view direction.
-4. **Reflection** · Each bounce mixes local shading with the next ray, up to three bounces. The pixel average passes through a square-root transfer before quantization.
+## What one ray costs
 
-Try setting the third sphere’s gloss from `0.91` to `0.05` in [scene.hpp](scene.hpp) and rebuild. The reflected horizon almost disappears while the highlight stays visible.
+[The hierarchy](bvh.hpp) partitions object centers at the median of their widest axis and stops at four primitives per leaf. A ray visits the closer child first. Finding a surface can then rule out the farther box. Shadow rays can stop at the first blocker before the sampled light point. The infinite floor stays outside the tree.
 
-This is a stylized renderer. It uses an ambient term and distance fog, with no indirect diffuse lighting. The regular sampling grid can leave bands in soft shadows.
+[The shader](render.hpp) combines a diffuse term, glossy highlights and recursive mirror rays. Lights have fixed strength with distance. Colored fog and ambient fill are artistic choices. The model omits indirect diffuse illumination. Each pixel has its own sample stream so changing worker count leaves the frame intact on the same build.
+
+`make test` compares the hierarchy to exhaustive intersections for 8,000 rays, including finite shadow segments. It also checks camera focus, malformed scenes, relative OBJ indices, output passes, PNG pixels and single versus multi-worker renders.
