@@ -58,6 +58,12 @@ if __name__ == "__main__":
     classic = frame()
     assert classic == frame("--jobs", "4")
     assert classic != frame("--depth", "0")
+    normal = frame("--pass", "normal").split(b"\n", 3)[3]
+    split = frame("--left", "normal", "17").split(b"\n", 3)[3]
+    beauty = classic.split(b"\n", 3)[3]
+    for i in range(0, len(split), 48 * 3):
+        assert split[i : i + 144] == normal[i : i + 51] + beauty[i + 51 : i + 144]
+    frame("--left", "normal", "49", error="integer")
     passes = {
         frame("--scene", "scenes/stack.rf", "--pass", name)
         for name in ("beauty", "normal", "distance", "albedo")

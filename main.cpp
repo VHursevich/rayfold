@@ -20,10 +20,10 @@ int main(int argc, char **argv) {
     for (int i = 1; i < argc; ++i) {
       std::string arg = argv[i];
       if (arg == "--help") {
-        std::cout
-            << "rayfold [width] [--scene file] [--samples N] [--depth N] "
-               "[--jobs N]\n"
-               "        [--pass beauty|normal|distance|albedo] > frame.ppm\n";
+        std::cout << "rayfold [width] [--scene file] [--samples N] [--depth N] "
+                     "[--jobs N]\n"
+                     "        [--pass beauty|normal|distance|albedo] [--left "
+                     "pass columns] > frame.ppm\n";
         return 0;
       }
       if (i == 1 && arg.rfind("--", 0) != 0) {
@@ -43,17 +43,23 @@ int main(int argc, char **argv) {
         if (val.empty())
           throw std::invalid_argument("empty path");
         file = val;
-      } else if (arg == "--pass") {
+      } else if (arg == "--pass" || arg == "--left") {
+        auto &pass = arg == "--pass" ? s.pass : s.left;
         if (val == "normal")
-          s.pass = Settings::normal;
+          pass = Settings::normal;
         else if (val == "distance")
-          s.pass = Settings::distance;
+          pass = Settings::distance;
         else if (val == "albedo")
-          s.pass = Settings::albedo;
+          pass = Settings::albedo;
         else if (val == "beauty")
-          s.pass = Settings::beauty;
+          pass = Settings::beauty;
         else
           throw std::invalid_argument("unknown pass " + val);
+        if (arg == "--left") {
+          if (++i == argc)
+            throw std::invalid_argument("missing comparison width");
+          s.columns = integer(argv[i], 0, s.width);
+        }
       } else
         throw std::invalid_argument("unknown option " + arg);
     }

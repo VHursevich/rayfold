@@ -29,3 +29,9 @@ Omit `--scene` to render the built-in checkerboard. [Write a scene](docs/scene-f
 [The shader](render.hpp) combines a diffuse term, glossy highlights and recursive mirror rays. Lights have fixed strength with distance. Colored fog and ambient fill are artistic choices. The model omits indirect diffuse illumination. Each pixel has its own sample stream so changing worker count leaves the frame intact on the same build.
 
 `make test` compares the hierarchy to exhaustive intersections for 8,000 rays, including finite shadow segments. It also checks camera focus, malformed scenes, relative OBJ indices, output passes, PNG pixels and single versus multi-worker renders.
+
+## Camera study
+
+Build the renderer, then run `python3 tools/movie.py --preview` for a low-resolution motion check. Remove `--preview` to generate the full 16-second film at 960 × 540 and seven comparison stills. Use `--jobs 4` to change worker count or `--only stills` to skip video encoding. Output goes to `build/`.
+
+[The script](tools/movie.py) moves the eye around a fixed three-dimensional mesh. Four seconds in, a changing split column reveals world-space normals. The square emitters then grow from points while the viewing angle changes. In the last four seconds the mirror weight rises and falls. Every frame is traced from geometry. FFmpeg adds the caption strip and writes a silent H.264 stream. Use a build with the drawtext filter and libx264 and install DejaVu Sans for matching typography.

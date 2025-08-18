@@ -7,7 +7,8 @@
 
 struct Settings {
   int width = 960, samples = 4, depth = 3, jobs = 1;
-  enum Pass { beauty, normal, distance, albedo } pass = beauty;
+  enum Pass { beauty, normal, distance, albedo } pass = beauty, left = beauty;
+  int columns = 0;
 };
 
 // Every pixel has a private stream. Rendering order never enters the seed.
@@ -129,6 +130,7 @@ inline std::vector<unsigned char> render(const World &world, Settings s) {
       for (int x = 0; x < w; ++x) {
         const auto index = size_t(y) * w + x;
         Sampler rng{index};
+        const auto pass = x < s.columns ? s.left : s.pass;
         Vec light{};
         for (int k = 0; k < s.samples; ++k) {
           // Stratify one axis. Sampling the lens and light independently avoids
@@ -136,11 +138,11 @@ inline std::vector<unsigned char> render(const World &world, Settings s) {
           double u = (x + (k + rng.next()) / s.samples - w * .5) / w;
           double v = (h * .5 - y - rng.next()) / w;
           light = light +
-                  world.trace(world.lens.ray(u, v, rng), rng, s.depth, s.pass);
+                  world.trace(world.lens.ray(u, v, rng), rng, s.depth, pass);
         }
         for (int channel = 0; channel < 3; ++channel) {
           double v = std::clamp(light[channel] / s.samples, 0., 1.);
-          if (s.pass == Settings::beauty || s.pass == Settings::albedo)
+          if (pass == Settings::beauty || pass == Settings::albedo)
             v = std::sqrt(v);
           pixels[index * 3 + channel] =
               static_cast<unsigned char>(255 * v + .5);

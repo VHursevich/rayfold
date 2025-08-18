@@ -33,3 +33,11 @@ rayfold [width] [--scene file] [--samples N] [--depth N] [--jobs N]
 The P6 stream has 8-bit RGB pixels and half as many rows as columns, rounded down. Width defaults to 960 (32–3840). Samples default to 4 (1–1024), mirror depth to 3 (0–10), worker count to 1 (1–32).
 
 Beauty and albedo use a square-root display transfer. Normal maps the visible world normal from [−1,1] to [0,1]. Distance outputs `1 / (1 + t / focus)` where `t` is the ray length to the hit. Misses are black outside the beauty pass. For geometric inspection set aperture to zero.
+
+## Split a diagnostic pass
+
+```sh
+./rayfold 960 --scene scenes/stack.rf --left normal 480 > compare.ppm
+```
+
+`--left PASS N` applies another pass to the first N columns. The right side uses `--pass`, which defaults to beauty. Both halves share the same camera and pixel seeds. The executable renders each pixel once. The movement in [the camera study](../tools/movie.py) uses a changing split column.
