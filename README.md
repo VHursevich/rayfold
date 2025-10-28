@@ -1,5 +1,7 @@
 # Rayfold
 
+[Watch the 16-second camera study and compare passes](https://vhursevich.github.io/rayfold/) · [Download the silent film](docs/media/study.mp4)
+
 ![Faceted bronze trefoil casting overlapping shadows on stone](docs/trefoil.png)
 
 This knot is one closed tube. [A Python generator](tools/knot.py) sweeps a ring of 40 vertices around a parametric curve. Rayfold splits the resulting 8,000 quads into triangles and renders them on the CPU. The warm and cool shadows come from two square lights in [bronze.rf](scenes/bronze.rf).
@@ -35,3 +37,7 @@ Omit `--scene` to render the built-in checkerboard. [Write a scene](docs/scene-f
 Build the renderer, then run `python3 tools/movie.py --preview` for a low-resolution motion check. Remove `--preview` to generate the full 16-second film at 960 × 540 and seven comparison stills. Use `--jobs 4` to change worker count or `--only stills` to skip video encoding. Output goes to `build/`.
 
 [The script](tools/movie.py) moves the eye around a fixed three-dimensional mesh. Four seconds in, a changing split column reveals world-space normals. The square emitters then grow from points while the viewing angle changes. In the last four seconds the mirror weight rises and falls. Every frame is traced from geometry. FFmpeg adds the caption strip and writes a silent H.264 stream. Use a build with the drawtext filter and libx264 and install DejaVu Sans for matching typography.
+
+To reproduce the web gallery locally, run `python3 tools/movie.py --out docs/media`, then open `docs/index.html`. The output replaces the seven stills and the film. The slider switches between independently traced frames at the same camera pose. It can compare a one-sample render to 48 samples, point emitters to area lights, or direct shading to recursive mirrors. The normal, distance and albedo views use the same [diagnostic passes](docs/scene-format.md) as the command line.
+
+Run `python3 tools/check_study.py` with FFmpeg and ffprobe to inspect image dimensions, chapter positions and stream properties and decode the full film. The gallery requires no JavaScript dependencies or build step.

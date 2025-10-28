@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rayfold · A trefoil in bronze</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="study.css" />
+    <script defer src="study.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Rayfold</h1>
+      <p>A trefoil in bronze</p>
+      <a href="https://github.com/VHursevich/rayfold">Source code ↗</a>
+    </header>
+
+    <main>
+      <section class="theatre" aria-label="Camera study">
+        <video
+          id="film"
+          controls
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          poster="media/studio.png"
+          width="960"
+          height="540"
+          aria-describedby="synopsis"
+        >
+          <source src="media/study.mp4" type="video/mp4" />
+          <a href="media/study.mp4">Download the silent camera study</a>
+        </video>
+        <div class="cue">
+          <h2>One revolution</h2>
+          <p id="synopsis">
+            A single tube, viewed from every side. The camera moves through four
+            lighting and shading tests.
+          </p>
+          <nav aria-label="Play from chapter">
+            <button data-time="0" aria-current="true">
+              <time>00:00</time> Bronze
+            </button>
+            <button data-time="4"><time>00:04</time> Surface normals</button>
+            <button data-time="8"><time>00:08</time> Shadow edges</button>
+            <button data-time="12"><time>00:12</time> Reflections</button>
+          </nav>
+          <a href="media/study.mp4" download>Save film ↓</a>
+        </div>
+      </section>
+
+      <section class="bench" aria-label="Compare rendered frames">
+        <div class="frame">
+          <img
+            id="base"
+            src="media/studio.png"
+            width="800"
+            height="400"
+            alt="Bronze trefoil rendered with 48 samples per pixel"
+          />
+          <img
+            id="overlay"
+            src="media/normal.png"
+            width="800"
+            height="400"
+            alt="Surface normals in world coordinates"
+          />
+          <span class="rule"></span>
+          <input
+            id="wipe"
+            type="range"
+            min="0"
+            max="100"
+            value="50"
+            aria-label="Share of the image occupied by the comparison pass"
+          />
+        </div>
+        <div class="notes">
+          <h2>Inspect the frame</h2>
+          <label for="pass">Left side</label>
+          <select id="pass">
+            <option value="normal">Surface normals</option>
+            <option value="distance">Depth</option>
+            <option value="albedo">Base color</option>
+            <option value="point">Point lights</option>
+            <option value="local">No mirror rays</option>
+            <option value="one">One sample</option>
+          </select>
+          <p id="detail" aria-live="polite">
+            Each flat triangle has a single normal. Red, green and blue encode
+            its X, Y and Z components.
+          </p>
+          <p class="hint">
+            Drag the divider. The right side always shows the finished 48-sample
+            render.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>C++17 · CPU rendering · 16,000 triangles</span>
+      <a href="https://github.com/VHursevich/rayfold#camera-study"
+        >Reproduce this study ↗</a
+      >
+    </footer>
+  </body>
+</html>
