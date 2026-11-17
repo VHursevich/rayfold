@@ -8,3 +8,6 @@
 
 ## 2024-12-10
 - Log render time benchmarks on reference hardware
+
+## 2026-11-17
+- Recheck scene notes against the current toolchain
